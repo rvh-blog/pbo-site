@@ -1,3 +1,5 @@
+import regulationMDChanges from "@/data/regulation-md-changes.json";
+
 export interface SeasonFormat {
   expectedDivisions: number | null;
   teamsPerDivision: number | null;
@@ -30,4 +32,21 @@ export function getSeasonFormat(seasonNumber: number | null | undefined): Season
     playoffRounds: PLAYOFF_ROUNDS,
     fixturesPerRegularWeek: null,
   };
+}
+
+export type MovesetFormat = "scarlet-violet" | "national-dex";
+
+export const REGULATION_MD_FIRST_SEASON = regulationMDChanges.effectiveFromSeason;
+
+export function defaultMovesetFormatForSeason(seasonNumber: number): MovesetFormat {
+  return seasonNumber >= REGULATION_MD_FIRST_SEASON ? "national-dex" : "scarlet-violet";
+}
+
+export function normalizeMovesetFormat(value: unknown, seasonNumber: number): MovesetFormat {
+  if (value === "scarlet-violet" || value === "national-dex") return value;
+  return defaultMovesetFormatForSeason(seasonNumber);
+}
+
+export function isRegulationMDSeason(seasonNumber: number, movesetFormat: string | null | undefined): boolean {
+  return seasonNumber >= REGULATION_MD_FIRST_SEASON && movesetFormat === regulationMDChanges.movesetFormat;
 }

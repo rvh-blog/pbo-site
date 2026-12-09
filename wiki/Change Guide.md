@@ -183,6 +183,16 @@ Pokemon moves through `src/lib/season-pokemon-moves.ts` so season formats such a
 Scarlet/Violet and National Dex can differ without changing roster or draft
 state.
 
+Season 12 and later default to National Dex and receive Regulation M-D updates
+only when their `moveset_format` is `national-dex`. The official compatibility,
+move-stat, and ability-description overrides are maintained in
+`src/data/regulation-md-changes.json`; the source notice is linked from that
+file. `src/lib/regulation-md-data.ts` normalizes and exposes those overrides,
+and `src/lib/season-pokemon-moves.ts` overlays newly compatible moves onto the
+priced Pokemon for the selected season. Matchup Prep and Move details show the
+season-scoped move and ability updates. Prices and global Pokemon learnsets are
+not changed by this overlay.
+
 When adding or regenerating a moveset format:
 
 - Treat direct species moves as the starting point. This includes Showdown's
@@ -207,13 +217,16 @@ Concrete regression checks after regenerating National Dex data:
 - Existing season move rows should not lose old moves unless the removal is
   deliberate and reviewed.
 
-For S11 National Dex data, use:
+To populate National Dex data for one season, use:
 
 - `scripts/populate-season-national-dex-moves.js`
 
-That script is expected to update only S11 `season_pokemon_moves` rows when run
-with `--apply`; it should not alter rosters, transactions, prices, matches, or
-other draft-state tables.
+The script defaults to Season 11; pass `--season 12` (or another season number)
+to select a different season. It applies official Regulation M-D compatibility
+additions only to National Dex seasons 12 and later. Review its dry-run output
+and test against a copied local `pbo.db` before using `--apply`. It writes only
+the selected season's `season_pokemon_moves` rows; it does not alter rosters,
+transactions, prices, matches, or other draft-state tables.
 
 ## Replay Parser Changes
 

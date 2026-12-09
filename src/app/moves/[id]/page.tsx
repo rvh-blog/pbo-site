@@ -4,6 +4,7 @@ import { moves, killEvents } from "@/lib/schema";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { getTypeColor } from "@/lib/utils";
+import { regulationMDMoveUpdate } from "@/lib/regulation-md-data";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -56,6 +57,9 @@ export default async function MoveDetailPage({ params }: PageProps) {
   if (!moveData) {
     notFound();
   }
+
+  const regulationMDUpdate = regulationMDMoveUpdate(moveData.name);
+  const displayAccuracy = regulationMDUpdate?.accuracy ?? moveData.accuracy;
 
   // Aggregate stats
   const totalKills = killEventsData.length;
@@ -228,10 +232,16 @@ export default async function MoveDetailPage({ params }: PageProps) {
                   <span className="font-bold text-white">{moveData.power}</span>
                 </div>
               )}
-              {moveData.accuracy && (
+              {displayAccuracy && (
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[var(--foreground-muted)]">Acc</span>
-                  <span className="font-bold text-white">{moveData.accuracy}%</span>
+                  <span className="text-[var(--foreground-muted)]">{regulationMDUpdate ? "Acc ? M-D S12+" : "Acc"}</span>
+                  <span className="font-bold text-white">{displayAccuracy}%</span>
+                </div>
+              )}
+              {regulationMDUpdate?.effectChance !== undefined && (
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[var(--foreground-muted)]">Flinch ? M-D S12+</span>
+                  <span className="font-bold text-white">{regulationMDUpdate.effectChance}%</span>
                 </div>
               )}
               {moveData.pp && (
@@ -246,6 +256,11 @@ export default async function MoveDetailPage({ params }: PageProps) {
             {moveData.effectDescription && (
               <p className="text-sm text-[var(--foreground-muted)] mt-3 max-w-xl">
                 {moveData.effectDescription}
+              </p>
+            )}
+            {regulationMDUpdate && (
+              <p className="mt-2 max-w-xl text-xs text-cyan-200">
+                Regulation M-D stats apply to National Dex seasons 12 and later.
               </p>
             )}
           </div>

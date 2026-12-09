@@ -7,6 +7,8 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { compareDivisions } from "@/lib/division-order";
+import { abilityDescriptionsForSeason, regulationMDMoveUpdate } from "@/lib/regulation-md-data";
+import { isRegulationMDSeason } from "@/lib/season-format";
 import {
   applySpeedEffect,
   getActiveSpeedEffect,
@@ -80,6 +82,9 @@ const MOVE_CATEGORIES: { category: string; moves: string[] }[] = [
   { category: "Setup", moves: ["dragon-dance", "swords-dance", "nasty-plot", "calm-mind", "quiver-dance", "shell-smash", "bulk-up", "iron-defense", "agility", "rock-polish", "coil", "shift-gear", "belly-drum", "curse", "growth", "work-up"] },
 ];
 
+const REGULATION_MD_ADDED_MOVES = ["psych-up", "slack-off", "roost", "tailwind", "wonder-room", "play-rough"];
+const REGULATION_MD_UPDATED_MOVES = ["frost-breath", "metal-sound", "rock-slide", "screech", "steel-wing"];
+
 interface Pokemon {
   id: number;
   name: string;
@@ -111,6 +116,7 @@ interface Season {
   id: number;
   name: string;
   seasonNumber: number;
+  movesetFormat: string;
   isSchedulePublic: boolean;
   divisions: { id: number; name: string; logoUrl: string | null }[];
 }
@@ -312,6 +318,27 @@ export function MatchupPrepClient({
   const [selectedMatch, setSelectedMatch] = useState<number | null>(
     initialMatch?.id || null
   );
+
+  const selectedSeasonData = seasons.find((season) => season.id === selectedSeason);
+  const isRegulationMD = isRegulationMDSeason(selectedSeasonData?.seasonNumber ?? 0, selectedSeasonData?.movesetFormat);
+  const seasonAbilityDescriptions = abilityDescriptionsForSeason(
+    abilityDescriptions,
+    selectedSeasonData?.seasonNumber,
+    selectedSeasonData?.movesetFormat
+  );
+  const moveCategories = useMemo(() => {
+    if (!isRegulationMD) return MOVE_CATEGORIES;
+    return [
+      ...MOVE_CATEGORIES
+        .map((category) => ({
+          ...category,
+          moves: category.moves.filter((move) => !REGULATION_MD_ADDED_MOVES.includes(move)),
+        }))
+        .filter((category) => category.moves.length > 0),
+      { category: "Regulation M-D additions", moves: REGULATION_MD_ADDED_MOVES },
+      { category: "Regulation M-D updates", moves: REGULATION_MD_UPDATED_MOVES },
+    ];
+  }, [isRegulationMD]);
 
   // Stats sorting
   const [statSort, setStatSort] = useState<"hp" | "atk" | "def" | "spa" | "spd" | "spe" | "bst">("spe");
@@ -1343,7 +1370,7 @@ export function MatchupPrepClient({
                       }`}>
                         {abilities.map((a, abilityIdx) => {
                           const abilityName = typeof a === "string" ? a : a.name;
-                          const description = abilityDescriptions[abilityName];
+                          const description = seasonAbilityDescriptions[abilityName];
                           return (
                             <div
                               key={abilityIdx}
@@ -1435,7 +1462,7 @@ export function MatchupPrepClient({
                       }`}>
                         {abilities.map((a, abilityIdx) => {
                           const abilityName = typeof a === "string" ? a : a.name;
-                          const description = abilityDescriptions[abilityName];
+                          const description = seasonAbilityDescriptions[abilityName];
                           return (
                             <div
                               key={abilityIdx}
@@ -2337,7 +2364,7 @@ export function MatchupPrepClient({
                       </span>
                     </div>
                   </div>
-                  {MOVE_CATEGORIES.map(({ category, moves }) => (
+                  {moveCategories.map(({ category, moves }) => (
                     <div key={category} className="mb-4 last:mb-0">
                       <div className="flex items-center justify-center mb-1.5">
                         <div className="flex-1 h-px bg-[var(--background-tertiary)]" />
@@ -2354,6 +2381,10 @@ export function MatchupPrepClient({
                           );
                           const moveType = moveTypes[move];
                           const displayName = move.replace(/-/g, " ");
+                          const mdMoveUpdate = isRegulationMD ? regulationMDMoveUpdate(move) : null;
+                          const moveTitle = mdMoveUpdate
+                            ? `Regulation M-D: ${mdMoveUpdate.accuracy}% accuracy${mdMoveUpdate.effectChance !== undefined ? `; ${mdMoveUpdate.effectChance}% chance to flinch` : ""}`
+                            : undefined;
                           return (
                             <div key={move} className="flex items-stretch min-h-[22px] lg:min-h-[26px]">
                               {/* Top Team Sprites (left side) */}
@@ -2374,10 +2405,16 @@ export function MatchupPrepClient({
                               </div>
                               {/* Move Name (center) */}
                               <div
-                                className="w-20 lg:w-40 shrink-0 flex items-center justify-center text-white text-[9px] lg:text-xs font-medium capitalize rounded"
+                                className="w-20 lg:w-40 shrink-0 flex flex-col items-center justify-center text-white text-[9px] lg:text-xs font-medium capitalize rounded"
                                 style={{ backgroundColor: moveType ? TYPE_COLORS[moveType] : "var(--background-secondary)" }}
+                                title={moveTitle}
                               >
                                 {displayName}
+                                {mdMoveUpdate && (
+                                  <span className="text-[7px] lg:text-[9px] font-normal normal-case opacity-90">
+                                    {mdMoveUpdate.accuracy}%{mdMoveUpdate.effectChance !== undefined ? ` · ${mdMoveUpdate.effectChance}% flinch` : ""}
+                                  </span>
+                                )}
                               </div>
                               {/* Bottom Team Sprites (right side) */}
                               <div className="flex-1 flex flex-wrap justify-start items-center content-center gap-0.5 lg:gap-1 bg-[var(--background-tertiary)] rounded-r px-1 lg:px-2">

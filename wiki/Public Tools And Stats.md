@@ -13,6 +13,13 @@ It is a planning surface that uses live league data and user preferences. Prefer
 The matchup speed calculator defaults both sides to level 50 for Season 11 and
 later planning. Other speed calculator behavior remains unchanged.
 
+For Season 12 and later National Dex seasons, Matchup Prep uses the Regulation
+M-D move-compatibility additions and shows the updated move accuracy and Rock
+Slide flinch chance. It also uses the updated Flash Fire and Stalwart
+descriptions. These updates are scoped to the season's moveset format; earlier
+seasons and Scarlet/Violet seasons keep their existing move data. Move detail
+pages label the Regulation M-D values as applying to National Dex Season 12+.
+
 The page header links to the external Nimbasa City Post VGC Damage Calculator
 and displays attribution beside the link. The external tool opens in a new tab.
 
@@ -25,6 +32,9 @@ Relevant files:
 ## Draft Planner Preferences
 
 The draft planner also uses `/api/preferences` with the page key `draft-planner`. Panel visibility and saved planning state should be treated as user-specific tool state, not league data.
+
+Season 12 and later National Dex draft planning uses the same Regulation M-D
+move compatibility overlay and ability descriptions as Matchup Prep.
 
 See [[Draft Planner]].
 

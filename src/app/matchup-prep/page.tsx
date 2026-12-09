@@ -397,8 +397,9 @@ export default async function MatchupPrepPage({ searchParams }: PageProps) {
       })
     : [];
 
-  const seasonMoves = matchData
-    ? await getSeasonPokemonMovesMap(matchData.seasonId)
+  const movesSeasonId = match?.seasonId ?? selectedSeason?.id;
+  const seasonMoves = movesSeasonId
+    ? await getSeasonPokemonMovesMap(movesSeasonId)
     : new Map<number, string[]>();
 
   // Build price lookup maps
@@ -415,6 +416,7 @@ export default async function MatchupPrepPage({ searchParams }: PageProps) {
     id: s.id,
     name: s.name,
     seasonNumber: s.seasonNumber,
+    movesetFormat: s.movesetFormat,
     isSchedulePublic: s.isSchedulePublic ?? true,
     divisions: s.divisions.map((d) => ({
       id: d.id,

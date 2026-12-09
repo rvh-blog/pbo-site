@@ -5,6 +5,7 @@ import { eq, and } from "drizzle-orm";
 import { getSession } from "@/lib/session";
 import { filterPublicDivisions, getPublicVisibilityState, isPublicSeasonVisible } from "@/lib/public-visibility";
 import { compareDivisions } from "@/lib/division-order";
+import { normalizeMovesetFormat } from "@/lib/season-format";
 
 const PUBLIC_READ_CACHE_HEADERS = {
   "Cache-Control": "public, max-age=120, s-maxage=600, stale-while-revalidate=1800",
@@ -75,7 +76,7 @@ export async function POST(request: NextRequest) {
       draftBudget: draftBudget || 100,
       isCurrent: isCurrent || false,
       isPublic: isPublic !== false, // Default to true
-      movesetFormat: movesetFormat === "national-dex" ? "national-dex" : "scarlet-violet",
+      movesetFormat: normalizeMovesetFormat(movesetFormat, seasonNumber || 1),
     })
     .returning();
 
@@ -137,7 +138,7 @@ export async function PUT(request: NextRequest) {
   if (isPublic !== undefined) updateData.isPublic = isPublic;
   if (isSchedulePublic !== undefined) updateData.isSchedulePublic = isSchedulePublic;
   if (movesetFormat !== undefined) {
-    updateData.movesetFormat = movesetFormat === "national-dex" ? "national-dex" : "scarlet-violet";
+    updateData.movesetFormat = normalizeMovesetFormat(movesetFormat, seasonNumber || 1);
   }
 
   const [season] = await db
