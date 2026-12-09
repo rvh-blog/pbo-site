@@ -78,6 +78,8 @@ export function Navigation() {
     speedToursEnabled: false,
   });
   const accountButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileNavigationRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     document.documentElement.classList.add("theme-ready");
@@ -92,15 +94,59 @@ export function Navigation() {
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const focusableSelector = [
+      'a[href]',
+      'button:not([disabled])',
+      'input:not([disabled])',
+      'select:not([disabled])',
+      'textarea:not([disabled])',
+      '[tabindex]:not([tabindex="-1"])',
+    ].join(", ");
 
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") setMobileMenuOpen(false);
+    function getFocusableElements() {
+      return Array.from(
+        mobileNavigationRef.current?.querySelectorAll<HTMLElement>(focusableSelector) ?? []
+      ).filter((element) => element.tabIndex >= 0 && element.getClientRects().length > 0);
     }
 
-    document.addEventListener("keydown", closeOnEscape);
+    const focusFrame = requestAnimationFrame(() => {
+      getFocusableElements()[0]?.focus();
+    });
+
+    function handleMobileMenuKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+        requestAnimationFrame(() => mobileMenuButtonRef.current?.focus());
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const focusableElements = getFocusableElements();
+      if (focusableElements.length === 0) {
+        event.preventDefault();
+        return;
+      }
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+      const activeElement = document.activeElement;
+      const focusIsOutsideMenu = !mobileNavigationRef.current?.contains(activeElement);
+
+      if (event.shiftKey && (activeElement === firstElement || focusIsOutsideMenu)) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && (activeElement === lastElement || focusIsOutsideMenu)) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleMobileMenuKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
-      document.removeEventListener("keydown", closeOnEscape);
+      cancelAnimationFrame(focusFrame);
+      document.removeEventListener("keydown", handleMobileMenuKeyDown);
     };
   }, [mobileMenuOpen]);
 
@@ -203,6 +249,7 @@ export function Navigation() {
     setActiveDivision(null);
     setPersonaOpen(false);
     setMobileMenuOpen(false);
+    requestAnimationFrame(() => mobileMenuButtonRef.current?.focus());
   }
 
   async function handleAuthSuccess(user: AuthUser) {
@@ -222,11 +269,16 @@ export function Navigation() {
     }
   }
 
+  function closeMobileMenuForNavigation() {
+    setMobileMenuOpen(false);
+    requestAnimationFrame(() => document.getElementById("main-content")?.focus());
+  }
+
   return (
     <nav className="readable-content site-navigation sticky top-0 z-50 border-b-4 border-[var(--background-tertiary)] bg-[var(--background-secondary)]/90 shadow-xl backdrop-blur-md">
       <div className="container relative mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         {/* Logo */}
-        <Link href="/" className="group flex min-w-0 items-center gap-2 sm:gap-3" onClick={() => setMobileMenuOpen(false)}>
+        <Link href="/" className="group flex min-w-0 items-center gap-2 sm:gap-3" onClick={closeMobileMenuForNavigation}>
           <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border-2 border-white/20 bg-[#dc143c] shadow-[4px_4px_0px_#8b0a1a] transition-all group-hover:translate-y-1 group-hover:shadow-none sm:h-10 sm:w-10">
             {/* Pokeball Icon */}
             <div className="w-6 h-6 rounded-full border-2 border-white relative bg-[#dc143c] overflow-hidden">
@@ -561,6 +613,7 @@ export function Navigation() {
           )}
           <button
             type="button"
+            ref={mobileMenuButtonRef}
             className="flex h-11 items-center justify-center gap-2 rounded-lg px-3 text-[var(--foreground-muted)] transition-colors hover:bg-[var(--background-tertiary)] hover:text-[var(--foreground)]"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
@@ -685,7 +738,7 @@ export function Navigation() {
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={closeMobileMenuForNavigation}
                 className={`shrink-0 rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-wide transition-colors ${
                   isActive
                     ? "bg-[var(--background-tertiary)] text-[var(--foreground)]"
@@ -766,12 +819,20 @@ export function Navigation() {
         <>
           <button
             type="button"
+            tabIndex={-1}
             className="compact-navigation-only fixed inset-x-0 bottom-0 top-[calc(4rem+env(safe-area-inset-top))] bg-black/40 backdrop-blur-[1px] md:top-[calc(7rem+env(safe-area-inset-top))]"
-            onClick={() => setMobileMenuOpen(false)}
+            onClick={() => {
+              setMobileMenuOpen(false);
+              requestAnimationFrame(() => mobileMenuButtonRef.current?.focus());
+            }}
             aria-label="Close menu"
           />
           <div
             id="mobile-navigation"
+            ref={mobileNavigationRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site navigation"
             className="compact-navigation-only absolute left-0 right-0 top-full z-10 max-h-[calc(100dvh-4rem-env(safe-area-inset-top))] overflow-y-auto overscroll-contain border-t border-[var(--background-tertiary)] bg-[var(--background-secondary)] shadow-xl md:max-h-[calc(100dvh-7rem-env(safe-area-inset-top))]"
           >
           <div className="container mx-auto space-y-1 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
@@ -803,7 +864,7 @@ export function Navigation() {
                     {authUser.type === "coach" && (
                       <Link
                         href={`/coaches/${authUser.id}`}
-                        onClick={() => setMobileMenuOpen(false)}
+                        onClick={closeMobileMenuForNavigation}
                         className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-[var(--background-tertiary)] text-[var(--foreground-muted)] hover:text-white transition-colors"
                       >
                         My Page
@@ -812,7 +873,7 @@ export function Navigation() {
                     {activeDivision && (
                       <Link
                         href={`/seasons/${activeDivision.seasonId}/divisions/${activeDivision.divisionId}`}
-                        onClick={() => setMobileMenuOpen(false)}
+                        onClick={closeMobileMenuForNavigation}
                         className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-[var(--background-tertiary)] text-[var(--foreground-muted)] hover:text-white transition-colors"
                       >
                         My Division
@@ -821,7 +882,7 @@ export function Navigation() {
                     {authUser.isMod && (
                       <Link
                         href="/admin"
-                        onClick={() => setMobileMenuOpen(false)}
+                        onClick={closeMobileMenuForNavigation}
                         className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-[var(--background-tertiary)] text-[var(--foreground-muted)] hover:text-white transition-colors"
                       >
                         Admin
@@ -890,7 +951,7 @@ export function Navigation() {
                           <Link
                             key={subItem.href}
                             href={subItem.href}
-                            onClick={() => setMobileMenuOpen(false)}
+                            onClick={closeMobileMenuForNavigation}
                             className={`block rounded-lg px-4 py-2 text-xs font-bold uppercase transition-colors ${
                               pathname === subItem.href || (subItem.href === "/seasons" && pathname.startsWith("/seasons/"))
                                 ? "bg-[var(--background-tertiary)] text-white"
@@ -912,7 +973,7 @@ export function Navigation() {
                     <button type="button" onClick={() => { setMobileSpeedToursOpen((open) => !open); setMobileSeasonsOpen(false); setMobileMatchPrepOpen(false); setMobilePboStatsOpen(false); }} aria-haspopup="menu" aria-label="Toggle Speed Tours menu" aria-expanded={mobileSpeedToursOpen} className={`flex w-full items-center justify-between rounded-lg px-4 py-3 font-bold uppercase text-sm tracking-wide transition-all ${isActive ? "bg-[var(--background-tertiary)] text-[var(--foreground)]" : "text-[var(--foreground-muted)] hover:bg-[var(--background-tertiary)] hover:text-[var(--foreground)]"}`}>
                       {item.label}<svg className={`h-4 w-4 transition-transform ${mobileSpeedToursOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m6 9 6 6 6-6" /></svg>
                     </button>
-                    {mobileSpeedToursOpen && <div className="ml-4 space-y-1 border-l-2 border-[var(--background-tertiary)] pl-3">{speedToursLinks.map((subItem) => <Link key={subItem.href} href={subItem.href} onClick={() => setMobileMenuOpen(false)} className={`block rounded-lg px-4 py-2 text-xs font-bold uppercase transition-colors ${pathname === "/speed-tours" && subItem.href === "/speed-tours" ? "bg-[var(--background-tertiary)] text-white" : "text-[var(--foreground-muted)] hover:bg-[var(--background-tertiary)] hover:text-white"}`}>{subItem.label}</Link>)}</div>}
+                    {mobileSpeedToursOpen && <div className="ml-4 space-y-1 border-l-2 border-[var(--background-tertiary)] pl-3">{speedToursLinks.map((subItem) => <Link key={subItem.href} href={subItem.href} onClick={closeMobileMenuForNavigation} className={`block rounded-lg px-4 py-2 text-xs font-bold uppercase transition-colors ${pathname === "/speed-tours" && subItem.href === "/speed-tours" ? "bg-[var(--background-tertiary)] text-white" : "text-[var(--foreground-muted)] hover:bg-[var(--background-tertiary)] hover:text-white"}`}>{subItem.label}</Link>)}</div>}
                   </div>
                 );
               }
@@ -947,7 +1008,7 @@ export function Navigation() {
                           <Link
                             key={subItem.href}
                             href={subItem.href}
-                            onClick={() => setMobileMenuOpen(false)}
+                            onClick={closeMobileMenuForNavigation}
                             className={`block rounded-lg px-4 py-2 text-xs font-bold uppercase transition-colors ${
                               pathname === subItem.href || pathname.startsWith(`${subItem.href}/`)
                                 ? "bg-[var(--background-tertiary)] text-white"
@@ -993,7 +1054,7 @@ export function Navigation() {
                           <Link
                             key={subItem.href}
                             href={subItem.href}
-                            onClick={() => setMobileMenuOpen(false)}
+                            onClick={closeMobileMenuForNavigation}
                             className={`block rounded-lg px-4 py-2 text-xs font-bold uppercase transition-colors ${
                               pathname === subItem.href || pathname.startsWith(`${subItem.href}/`)
                                 ? "bg-[var(--background-tertiary)] text-white"
@@ -1013,7 +1074,7 @@ export function Navigation() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={closeMobileMenuForNavigation}
                   className={`block py-3 px-4 rounded-lg font-bold uppercase text-sm tracking-wide transition-all ${
                     isActive
                       ? "text-[var(--foreground)] bg-[var(--background-tertiary)]"
