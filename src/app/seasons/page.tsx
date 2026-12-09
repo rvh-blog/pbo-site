@@ -16,20 +16,37 @@ export const metadata: Metadata = {
 
 // Legacy seasons (S1-S4) - different league structure
 // S3-4 have data in DB, S1-2 are external only
-const LEGACY_SEASONS = [
-  { seasonNumber: 4, name: "Season 4" },
-  { seasonNumber: 3, name: "Season 3" },
+type LegacySeason = {
+  seasonNumber: number;
+  name: string;
+  archiveNote?: string;
+  externalUrl?: string;
+  externalLabel?: string;
+  isVideo?: boolean;
+};
+
+const LEGACY_SEASONS: LegacySeason[] = [
+  {
+    seasonNumber: 4,
+    name: "Season 4",
+    archiveNote: "Match results are available; detailed Pokemon stats are unavailable.",
+  },
+  {
+    seasonNumber: 3,
+    name: "Season 3",
+    archiveNote: "Match results are available; detailed Pokemon stats are unavailable.",
+  },
   {
     seasonNumber: 2,
     name: "Season 2",
     externalUrl: "https://docs.google.com/spreadsheets/d/111D9IPBCto7kKB5jnWBELhXer1IwfQOfFnNq2-sN0Co/edit",
-    externalLabel: "Google Sheet",
+    externalLabel: "Open Season 2 records",
   },
   {
     seasonNumber: 1,
     name: "Season 1",
     externalUrl: "https://www.youtube.com/playlist?list=PLgkySYBJau1M1HkU1mV7wCidYzOX_eQdQ",
-    externalLabel: "YouTube Playlist",
+    externalLabel: "Watch Season 1 on YouTube",
     isVideo: true,
   },
 ];
@@ -200,8 +217,7 @@ export default async function SeasonsPage() {
             Legacy <span className="text-[var(--foreground-muted)]">Seasons</span>
           </h2>
           <p className="text-[var(--foreground-muted)] text-sm max-w-xl mx-auto">
-            Seasons 1-4 used a different league structure which is not fully compatible with the site.
-            Match results for Seasons 3 & 4 are available, but detailed Pokemon data (kills, deaths, damage) from these seasons is not.
+            Seasons 1-4 used a different league structure. Each season links to its available results or archive.
           </p>
         </div>
 
@@ -226,28 +242,36 @@ export default async function SeasonsPage() {
 
                 <div className="space-y-2">
                   {hasInternalPage ? (
-                    <Link
+                    <>
+                      <Link
                       href={`/seasons/${dbSeason.id}`}
                       className="flex items-center justify-between p-2 rounded bg-[var(--background)]/50 border border-[var(--background-tertiary)] hover:border-[var(--primary)] hover:bg-[var(--background-tertiary)]/50 transition-all group"
                     >
                       <span className="text-xs font-medium text-[var(--foreground-muted)] group-hover:text-white transition-colors">
-                        View Season
+                        View Season Results
                       </span>
-                      <svg className="w-4 h-4 text-[var(--foreground-subtle)] group-hover:text-[var(--primary)] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-4 h-4 text-[var(--foreground-subtle)] group-hover:text-[var(--primary)] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                       </svg>
                     </Link>
-                  ) : 'externalUrl' in legacy && legacy.externalUrl ? (
+                      {legacy.archiveNote ? (
+                        <p className="px-1 text-[10px] leading-relaxed text-[var(--foreground-subtle)]">
+                          {legacy.archiveNote}
+                        </p>
+                      ) : null}
+                    </>
+                  ) : legacy.externalUrl ? (
                     <a
                       href={legacy.externalUrl}
                       target="_blank"
                       rel="noopener noreferrer"
+                      aria-label={`${legacy.externalLabel ?? `Open ${legacy.name} archive`} (opens in a new tab)`}
                       className="flex items-center justify-between p-2 rounded bg-[var(--background)]/50 border border-[var(--background-tertiary)] hover:border-[var(--primary)] hover:bg-[var(--background-tertiary)]/50 transition-all group"
                     >
                       <span className="text-xs font-medium text-[var(--foreground-muted)] group-hover:text-white transition-colors">
-                        {legacy.externalLabel}
+                        {legacy.externalLabel ?? `Open ${legacy.name} archive`}
                       </span>
-                      {'isVideo' in legacy && legacy.isVideo ? (
+                      {legacy.isVideo ? (
                         <svg className="w-4 h-4 text-[var(--error)] group-hover:text-[var(--error)]" fill="currentColor" viewBox="0 0 24 24">
                           <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/>
                         </svg>
@@ -259,7 +283,7 @@ export default async function SeasonsPage() {
                     </a>
                   ) : (
                     <div className="flex items-center justify-center p-2 rounded bg-[var(--background)]/50 border border-[var(--background-tertiary)]">
-                      <span className="text-xs text-[var(--foreground-subtle)]">Coming soon</span>
+                      <span className="text-xs text-[var(--foreground-subtle)]">No public site archive is currently available.</span>
                     </div>
                   )}
                 </div>

@@ -1,5 +1,29 @@
 [
   {
+    "sourceKey": "2026-12-09-search-navigation-archive-stats-polish",
+    "title": "Search, Navigation, Archive, and Stats Usability",
+    "summary": "Make Pokémon search more forgiving, improve mobile keyboard navigation, clarify legacy season archives, and increase Experimental Stats readability.",
+    "publishedAt": "2026-12-09",
+    "changes": [
+      {
+        "type": "improved",
+        "text": "Pokémon search now normalizes spaces and punctuation, so queries such as mega diancie match name variants."
+      },
+      {
+        "type": "improved",
+        "text": "The mobile navigation menu now manages keyboard focus, traps Tab navigation while open, and restores focus when closed."
+      },
+      {
+        "type": "improved",
+        "text": "Legacy season cards explain which archives are available and use clearer, accessible archive links."
+      },
+      {
+        "type": "improved",
+        "text": "Experimental Stats report filters, search, and headings use clearer sizing and typography for readability."
+      }
+    ]
+  },
+  {
     "sourceKey": "2026-12-09-regulation-md-national-dex",
     "title": "Regulation M-D National Dex Updates",
     "summary": "Apply the Regulation M-D move and ability changes to National Dex seasons 12 and later matchup and draft-prep tools.",

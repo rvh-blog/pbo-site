@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getPublicVisibilityState } from "@/lib/public-visibility";
 import { getSiteFeatureSettings } from "@/lib/site-settings";
 import { getPokemonSearchIndex } from "@/lib/search-pokemon-index";
+import { pokemonNameKey } from "@/lib/pokemon-name-utils";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -129,11 +130,14 @@ export async function GET(request: NextRequest) {
     .limit(8);
 
   // Search Pokemon, including admin-configured aliases.
+  const pokemonQueryKey = pokemonNameKey(query);
   const pokemonResults = pokemonIndex
-    .filter((row) => row.aliases.some((alias) => alias.includes(query)))
+    .filter((row) => pokemonQueryKey.length >= 2 && row.aliases.some((alias) =>
+      pokemonNameKey(alias).includes(pokemonQueryKey)
+    ))
     .sort((a, b) => {
-      const aExact = a.aliases.some((alias) => alias === query) ? 0 : 1;
-      const bExact = b.aliases.some((alias) => alias === query) ? 0 : 1;
+      const aExact = a.aliases.some((alias) => pokemonNameKey(alias) === pokemonQueryKey) ? 0 : 1;
+      const bExact = b.aliases.some((alias) => pokemonNameKey(alias) === pokemonQueryKey) ? 0 : 1;
       if (aExact !== bExact) return aExact - bExact;
       return (a.displayName || a.name).localeCompare(b.displayName || b.name);
     })

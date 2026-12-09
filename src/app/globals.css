@@ -177,15 +177,15 @@ html[data-theme="light"] :is(
   color: #fff;
 }
 
-[class~="text-[var(--accent)]"] {
+[class*="text-[var(--accent)]"] {
   color: var(--accent-text);
 }
 
-[class~="text-[var(--primary)]"] {
+[class*="text-[var(--primary)]"] {
   color: var(--primary-text);
 }
 
-[class~="text-[var(--secondary)]"] {
+[class*="text-[var(--secondary)]"] {
   color: var(--secondary-text);
 }
 
@@ -1038,57 +1038,6 @@ html[data-theme="light"] .poke-card:hover {
   .victory-confetti {
     animation: none !important;
   }
-}
-
-/* Keep replay analytics readable while preserving compact, scrollable tables. */
-.experimental-stats-readable {
-  font-size: 0.9375rem;
-  line-height: 1.6;
-}
-
-.experimental-stats-readable h1,
-.experimental-stats-readable h2,
-.experimental-stats-readable h3,
-.experimental-stats-readable h4 {
-  line-height: 1.35;
-  letter-spacing: normal;
-}
-
-.experimental-stats-readable [class*="text-[8px]"],
-.experimental-stats-readable [class*="text-[9px]"],
-.experimental-stats-readable [class*="text-[10px]"],
-.experimental-stats-readable [class*="text-[11px]"] {
-  font-size: 0.75rem !important;
-  line-height: 1.45 !important;
-}
-
-.experimental-stats-readable table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-}
-
-.experimental-stats-readable th,
-.experimental-stats-readable td {
-  padding: 0.625rem 0.75rem;
-  vertical-align: top;
-}
-
-.experimental-stats-readable th {
-  color: var(--foreground-muted);
-  font-size: 0.75rem;
-  line-height: 1.4;
-  text-align: left;
-}
-
-.experimental-stats-readable .overflow-x-auto {
-  max-width: 100%;
-  overscroll-behavior-inline: contain;
-}
-
-.experimental-stats-readable :is(button, select, input):focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
 }
 
 .mobile-section-nav-item:hover {
@@ -2413,5 +2362,135 @@ html[data-theme="light"] .experimental-glossary-surface > section > [data-glossa
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Experimental Stats: use one clear type scale and calmer report surfaces. */
+.experimental-stats-readable :is(h1, h2, h3, h4) {
+  font-family: var(--font-chakra-petch), system-ui, -apple-system, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.experimental-stats-readable .font-pixel {
+  font-family: var(--font-chakra-petch), system-ui, -apple-system, sans-serif;
+  letter-spacing: 0;
+}
+
+.experimental-stats-readable h1 {
+  font-size: clamp(1.65rem, 1.4rem + 0.9vw, 2.15rem);
+}
+
+.experimental-stats-readable h2 {
+  font-size: clamp(1.2rem, 1.08rem + 0.45vw, 1.5rem);
+}
+
+.experimental-stats-readable h3 {
+  font-size: clamp(1.05rem, 0.98rem + 0.3vw, 1.25rem);
+}
+
+.experimental-stats-readable h4 {
+  font-size: 1.05rem;
+}
+
+.experimental-stats-readable .text-\[8px\] {
+  font-size: 0.75rem;
+  line-height: 1.1rem;
+}
+
+.experimental-stats-readable .text-\[9px\] {
+  font-size: 0.8125rem;
+  line-height: 1.2rem;
+}
+
+.experimental-stats-readable .text-\[10px\],
+.experimental-stats-readable .text-\[11px\] {
+  font-size: 0.875rem;
+  line-height: 1.35rem;
+}
+
+.experimental-stats-readable .text-xs {
+  font-size: 0.9375rem;
+  line-height: 1.45rem;
+}
+
+.experimental-stats-readable :is(select, input:not([type="checkbox"])) {
+  font-size: 0.9375rem;
+}
+
+.experimental-stats-readable table {
+  line-height: 1.5;
+}
+
+.experimental-stats-readable th {
+  font-size: 0.8125rem;
+  line-height: 1.35rem;
+}
+
+.experimental-stats-readable td {
+  font-size: 0.875rem;
+  line-height: 1.4rem;
+}
+
+.experimental-stats-readable tbody tr + tr > td {
+  border-top: 1px solid color-mix(in srgb, var(--card-border) 62%, transparent);
+}
+
+.experimental-stats-readable p {
+  line-height: 1.55;
+}
+
+.experimental-stats-home > section[aria-labelledby="explore-the-lab-heading"] > div.space-y-7 > section {
+  border-color: var(--card-border);
+  background: var(--background-secondary);
+}
+
+.experimental-stats-home a.group {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  border-width: 1px;
+  border-color: var(--card-border);
+  background: var(--background);
+  box-shadow: none;
+}
+
+.experimental-stats-home a.group:hover {
+  background: var(--background-secondary);
+}
+
+.experimental-stats-home a.group h4 {
+  margin-top: 1rem;
+  font-size: 1.125rem;
+}
+
+.experimental-stats-home a.group p {
+  margin-top: 0.5rem;
+}
+
+html[data-theme="light"] .experimental-stats-readable :is(h1, h2, h3, h4).text-white,
+html[data-theme="light"] .experimental-stats-home header .text-white,
+html[data-theme="light"] .experimental-stats-home a.group .text-white {
+  color: var(--foreground);
+}
+
+@media (max-width: 639px) {
+  .experimental-stats-readable .text-\[8px\],
+  .experimental-stats-readable .text-\[9px\] {
+    font-size: 0.8125rem;
+    line-height: 1.2rem;
+  }
+
+  .experimental-stats-readable .text-\[10px\],
+  .experimental-stats-readable .text-\[11px\],
+  .experimental-stats-readable .text-xs {
+    font-size: 0.875rem;
+    line-height: 1.35rem;
+  }
+
+  .experimental-stats-home a.group h4 {
+    font-size: 1.05rem;
   }
 }
