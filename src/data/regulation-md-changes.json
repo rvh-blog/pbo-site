@@ -1,0 +1,55 @@
+{
+  "effectiveFromSeason": 12,
+  "movesetFormat": "national-dex",
+  "source": "https://champions-news.pokemon-home.com/en/page/877.html",
+  "moveCompatibility": {
+    "psych-up": [
+      "Alakazam",
+      "Starmie",
+      "Mr. Mime",
+      "Mawile",
+      "Altaria",
+      "Castform",
+      "Absol",
+      "Roserade",
+      "Weavile",
+      "Rotom",
+      "Rotom-Heat",
+      "Rotom-Wash",
+      "Rotom-Frost",
+      "Rotom-Fan",
+      "Rotom-Mow",
+      "Liepard",
+      "Musharna",
+      "Audino",
+      "Cofagrigus",
+      "Slurpuff",
+      "Drampa",
+      "Annihilape"
+    ],
+    "slack-off": ["Emboar"],
+    "roost": ["Beedrill", "Hydreigon"],
+    "tailwind": ["Emolga"],
+    "wonder-room": ["Umbreon"],
+    "play-rough": [
+      "Vaporeon",
+      "Jolteon",
+      "Flareon",
+      "Espeon",
+      "Umbreon",
+      "Leafeon",
+      "Glaceon"
+    ]
+  },
+  "moveStats": {
+    "frostbreath": { "accuracy": 100 },
+    "metalsound": { "accuracy": 100 },
+    "rockslide": { "accuracy": 95, "effectChance": 20 },
+    "screech": { "accuracy": 100 },
+    "steelwing": { "accuracy": 100 }
+  },
+  "abilityDescriptions": {
+    "flash-fire": "When Flash Fire activates, this Pokémon gains Fire Boost. That boost remains after Mega Evolution.",
+    "stalwart": "This Pokémon's moves ignore effects that draw in moves, including redirection abilities and moves, and can hit through Substitute."
+  }
+}

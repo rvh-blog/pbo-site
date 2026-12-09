@@ -4,6 +4,7 @@ import { coaches, seasonCoaches, pokemon, seasonPokemonPrices, seasons } from "@
 import { eq, desc, inArray } from "drizzle-orm";
 import { DraftPlanner } from "./draft-planner";
 import { getSeasonPokemonMovesMap, movesForSeasonPokemon } from "@/lib/season-pokemon-moves";
+import { abilityDescriptionsForSeason } from "@/lib/regulation-md-data";
 import { customPokemonAliasesForRow, getPokemonAliasMaps } from "@/lib/pokemon-name-aliases";
 import { isHiddenPublicPokemonForm } from "@/lib/pokemon-name-utils";
 import { compareDivisions } from "@/lib/division-order";
@@ -117,7 +118,7 @@ export default async function DraftPlannerPage({ searchParams }: PageProps) {
       },
     }),
     db.query.seasons.findMany({
-      columns: { id: true, seasonNumber: true, name: true, draftBudget: true },
+      columns: { id: true, seasonNumber: true, name: true, draftBudget: true, movesetFormat: true },
       orderBy: desc(seasons.seasonNumber),
     }),
     // Fetch prices in parallel if seasonId is known from URL
@@ -354,6 +355,12 @@ export default async function DraftPlannerPage({ searchParams }: PageProps) {
   for (const a of allAbilities) {
     if (a.shortEffect) abilityDescriptions[a.name] = a.shortEffect;
   }
+  const selectedSeason = allSeasons.find((season) => season.id === selectedSeasonId);
+  const seasonAbilityDescriptions = abilityDescriptionsForSeason(
+    abilityDescriptions,
+    selectedSeason?.seasonNumber,
+    selectedSeason?.movesetFormat
+  );
 
   return (
     <DraftPlanner
@@ -372,7 +379,7 @@ export default async function DraftPlannerPage({ searchParams }: PageProps) {
       allPokemon={encodedPokemon}
       moveNames={moveNames}
       moveTypes={moveTypes}
-      abilityDescriptions={abilityDescriptions}
+      abilityDescriptions={seasonAbilityDescriptions}
       seasonPrices={seasonPrices}
       allSeasons={allSeasons}
       currentSeasonId={selectedSeasonId}

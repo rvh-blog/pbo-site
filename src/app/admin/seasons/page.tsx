@@ -6,6 +6,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { DIVISION_HIERARCHY } from "@/lib/division-order";
+import {
+  defaultMovesetFormatForSeason,
+  REGULATION_MD_FIRST_SEASON,
+  type MovesetFormat,
+} from "@/lib/season-format";
 
 interface Division {
   id: number;
@@ -21,7 +26,7 @@ interface Season {
   draftBudget: number;
   isCurrent: boolean;
   isPublic: boolean;
-  movesetFormat: "scarlet-violet" | "national-dex";
+  movesetFormat: MovesetFormat;
   divisions: Division[];
 }
 
@@ -32,8 +37,6 @@ interface DraftBoardEntry {
   teraCaptainCost: number | null;
   complexBanReason: string | null;
 }
-
-type MovesetFormat = "scarlet-violet" | "national-dex";
 
 async function getApiError(response: Response, fallback: string): Promise<string> {
   const data = await response.json().catch(() => ({}));
@@ -82,7 +85,12 @@ export default function AdminSeasonsPage() {
     // Set default season number to highest + 1
     if (data.length > 0) {
       const maxSeasonNumber = Math.max(...data.map((s: Season) => s.seasonNumber));
-      setNewSeason(prev => ({ ...prev, seasonNumber: maxSeasonNumber + 1 }));
+      const nextSeasonNumber = maxSeasonNumber + 1;
+      setNewSeason(prev => ({
+        ...prev,
+        seasonNumber: nextSeasonNumber,
+        movesetFormat: defaultMovesetFormatForSeason(nextSeasonNumber),
+      }));
     }
   }
 
@@ -443,12 +451,14 @@ export default function AdminSeasonsPage() {
                   id="seasonNumber"
                   type="number"
                   value={newSeason.seasonNumber}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const seasonNumber = parseInt(e.target.value) || 1;
                     setNewSeason({
                       ...newSeason,
-                      seasonNumber: parseInt(e.target.value) || 1,
-                    })
-                  }
+                      seasonNumber,
+                      movesetFormat: defaultMovesetFormatForSeason(seasonNumber),
+                    });
+                  }}
                   className={isSeasonNumberTaken(newSeason.seasonNumber) ? "border-[var(--error)]" : ""}
                 />
                 {isSeasonNumberTaken(newSeason.seasonNumber) && (
@@ -485,6 +495,9 @@ export default function AdminSeasonsPage() {
                   <option value="scarlet-violet">Scarlet/Violet</option>
                   <option value="national-dex">National Dex</option>
                 </select>
+                {newSeason.seasonNumber >= REGULATION_MD_FIRST_SEASON && newSeason.movesetFormat === "national-dex" && (
+                  <p className="mt-1 text-xs text-[var(--foreground-muted)]">Regulation M-D updates apply to National Dex seasons 12 and later.</p>
+                )}
               </div>
               <div className="flex flex-col gap-2 justify-end">
                 <label className="flex items-center gap-2 cursor-pointer">
@@ -635,12 +648,14 @@ export default function AdminSeasonsPage() {
                           <Input
                             type="number"
                             value={editSeason.seasonNumber}
-                            onChange={(e) =>
+                            onChange={(e) => {
+                              const seasonNumber = parseInt(e.target.value) || 1;
                               setEditSeason({
                                 ...editSeason,
-                                seasonNumber: parseInt(e.target.value) || 1,
-                              })
-                            }
+                                seasonNumber,
+                                movesetFormat: defaultMovesetFormatForSeason(seasonNumber),
+                              });
+                            }}
                             className={isSeasonNumberTaken(editSeason.seasonNumber, editSeason.id) ? "border-[var(--error)]" : ""}
                           />
                           {isSeasonNumberTaken(editSeason.seasonNumber, editSeason.id) && (
@@ -858,7 +873,9 @@ export default function AdminSeasonsPage() {
                             Budget: {season.draftBudget} points
                           </p>
                           <p className="text-sm text-[var(--foreground-muted)]">
-                            Movesets: {season.movesetFormat === "national-dex" ? "National Dex" : "Scarlet/Violet"}
+                            Movesets: {season.movesetFormat === "national-dex"
+                              ? `National Dex${season.seasonNumber >= REGULATION_MD_FIRST_SEASON ? " ? Regulation M-D" : ""}`
+                              : "Scarlet/Violet"}
                           </p>
                           <div className="flex flex-wrap gap-2 mt-2">
                             {season.divisions.map((div) => (

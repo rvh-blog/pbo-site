@@ -1,5 +1,7 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- this Node script uses CommonJS. */
 const Database = require("better-sqlite3");
 const { Dex } = require("@pkmn/dex");
+const regulationMDChanges = require("../src/data/regulation-md-changes.json");
 
 const dbPath = process.argv.includes("--db")
   ? process.argv[process.argv.indexOf("--db") + 1]
@@ -94,7 +96,19 @@ async function addSpeciesAndPrevoMoves(dex, species, moves, sources) {
 
 async function getLearnsetMoves(dex, name, includeFormSharing = true) {
   const species = dex.species.get(name);
-  if (!species.exists) return { moves: [], source: "missing" };
+  if (!species.exists) {
+    const baseName = name
+      .replace(/[-\s]?mega$/i, "")
+      .replace(/^mega[-\s]?/i, "");
+    if (baseName !== name && dex.species.get(baseName).exists) {
+      const baseLearnset = await getLearnsetMoves(dex, baseName, includeFormSharing);
+      return {
+        ...baseLearnset,
+        source: `${baseLearnset.source} (Mega form inherits base learnset)`,
+      };
+    }
+    return { moves: [], source: "missing" };
+  }
 
   const moves = new Set();
   const sources = [];
@@ -159,9 +173,23 @@ async function main() {
   }
 
   const season = db
-    .prepare("select id, name, season_number from seasons where season_number = ?")
+    .prepare("select id, name, season_number, moveset_format from seasons where season_number = ?")
     .get(seasonNumber);
   if (!season) throw new Error(`Season ${seasonNumber} not found`);
+  const applyRegulationMD = season.season_number >= regulationMDChanges.effectiveFromSeason
+    && season.moveset_format === regulationMDChanges.movesetFormat;
+
+  function regulationMDMovesForSpecies(name) {
+    const species = dex.species.get(name);
+    if (!species.exists || !applyRegulationMD) return [];
+
+    const eligibleNames = new Set([species.name]);
+    if (species.isMega && species.baseSpecies) eligibleNames.add(species.baseSpecies);
+
+    return Object.entries(regulationMDChanges.moveCompatibility)
+      .filter(([, learners]) => learners.some((learner) => eligibleNames.has(learner)))
+      .map(([move]) => move);
+  }
 
   const rows = db
     .prepare(
@@ -201,10 +229,8 @@ async function main() {
     const dexName = localToDexName(row.name, row.displayName);
     const { moves: rawMoves, source } = await getLearnsetMoves(dex, dexName);
     const manualMoves = MANUAL_MOVE_ADDITIONS[dexName] || [];
-    for (const move of manualMoves) {
-      rawMoves.push(move);
-    }
-    const moves = normalizeMoveNames(rawMoves);
+    const regulationMDMoves = regulationMDMovesForSpecies(dexName);
+    const moves = normalizeMoveNames([...new Set([...rawMoves, ...manualMoves, ...regulationMDMoves])]);
     if (moves.length > 0) withMoves++;
     else missing.push(row.displayName || row.name);
 
@@ -227,7 +253,7 @@ async function main() {
       seasonId: season.id,
       pokemonId: row.id,
       moves: JSON.stringify(moves),
-      source: `@pkmn/dex gen9 ${source}${manualMoves.length > 0 ? `; manual additions ${manualMoves.join(",")}` : ""}`,
+      source: `@pkmn/dex gen9 ${source}${manualMoves.length > 0 ? `; manual additions ${manualMoves.join(",")}` : ""}${regulationMDMoves.length > 0 ? `; Regulation M-D official additions ${regulationMDMoves.join(",")}` : ""}`,
       updatedAt: now,
     });
   }

@@ -1,5 +1,25 @@
 [
   {
+    "sourceKey": "2026-12-09-regulation-md-national-dex",
+    "title": "Regulation M-D National Dex Updates",
+    "summary": "Apply the Regulation M-D move and ability changes to National Dex seasons 12 and later matchup and draft-prep tools.",
+    "publishedAt": "2026-12-09",
+    "changes": [
+      {
+        "type": "added",
+        "text": "Added official move compatibility for Psych Up, Slack Off, Roost, Tailwind, Wonder Room, and Play Rough to eligible Pokemon in National Dex seasons 12 and later."
+      },
+      {
+        "type": "improved",
+        "text": "Updated Screech, Rock Slide, Steel Wing, Metal Sound, and Frost Breath accuracy values, plus Rock Slide's flinch chance, in matchup prep and move details."
+      },
+      {
+        "type": "improved",
+        "text": "Updated Flash Fire and Stalwart descriptions in National Dex season planning tools; Regulation M-D changes remain scoped to National Dex seasons 12 and later."
+      }
+    ]
+  },
+  {
     "sourceKey": "2026-11-09-season-stats-shop-usability",
     "title": "Season Status and Stats Readability Improvements",
     "summary": "Show season completion from Finals results, make store controls easier to spot, and improve Experimental Stats readability and image loading.",

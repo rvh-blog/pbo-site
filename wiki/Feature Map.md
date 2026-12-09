@@ -38,6 +38,10 @@ See also:
   Pokemon, and persistent-coach aggregates)
 - Free Agency: `src/app/draft-planner`
 - Matchup Prep: `src/app/matchup-prep` (available from the Game Prep menu)
+- Regulation M-D season data: `src/data/regulation-md-changes.json` and
+  `src/lib/regulation-md-data.ts`; National Dex Season 12+ moveset overlays are
+  shared through `src/lib/season-pokemon-moves.ts` by Matchup Prep and draft
+  planning, with updated move stats on move details.
 - Pick-ems: `src/app/pick-ems`
 - Playoff Hub: `src/app/playoffs` (season-filtered playoff-only KOs, team
   differential, fantasy-formula MVP, usage, champions, promotions, and links
