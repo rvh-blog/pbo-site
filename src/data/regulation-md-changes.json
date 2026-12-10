@@ -42,11 +42,11 @@
     ]
   },
   "moveStats": {
-    "frostbreath": { "accuracy": 100 },
-    "metalsound": { "accuracy": 100 },
-    "rockslide": { "accuracy": 95, "effectChance": 20 },
-    "screech": { "accuracy": 100 },
-    "steelwing": { "accuracy": 100 }
+    "frostbreath": { "previousAccuracy": 90, "accuracy": 100 },
+    "metalsound": { "previousAccuracy": 85, "accuracy": 100 },
+    "rockslide": { "previousAccuracy": 90, "accuracy": 95, "previousEffectChance": 30, "effectChance": 20 },
+    "screech": { "previousAccuracy": 85, "accuracy": 100 },
+    "steelwing": { "previousAccuracy": 90, "accuracy": 100 }
   },
   "abilityDescriptions": {
     "flash-fire": "When Flash Fire activates, this Pokémon gains Fire Boost. That boost remains after Mega Evolution.",

@@ -1,5 +1,25 @@
 [
   {
+    "sourceKey": "2026-12-09-move-accuracy-flinch-history",
+    "title": "Move Accuracy and Flinch History",
+    "summary": "Show move accuracy and flinch chances with clear labels and distinguish Regulation M-D season 12+ updates from previous values.",
+    "publishedAt": "2026-12-09",
+    "changes": [
+      {
+        "type": "improved",
+        "text": "Move details now label Accuracy in full and show each move's accuracy and flinch chance where applicable. Regulation M-D values show alongside their previous values, including Rock Slide's 30% to 20% flinch change."
+      },
+      {
+        "type": "improved",
+        "text": "Matchup Prep now shows the previous and Regulation M-D accuracy and flinch values for affected moves."
+      },
+      {
+        "type": "fixed",
+        "text": "Corrected No Retreat's move description so it no longer incorrectly reports a flinch effect."
+      }
+    ]
+  },
+  {
     "sourceKey": "2026-12-09-move-effect-chance-placeholders",
     "title": "Show Move Effect Chances",
     "summary": "Replace move effect chance placeholders with the stored percentages while keeping Regulation M-D overrides distinct.",

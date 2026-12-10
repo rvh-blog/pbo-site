@@ -2383,7 +2383,7 @@ export function MatchupPrepClient({
                           const displayName = move.replace(/-/g, " ");
                           const mdMoveUpdate = isRegulationMD ? regulationMDMoveUpdate(move) : null;
                           const moveTitle = mdMoveUpdate
-                            ? `Regulation M-D: ${mdMoveUpdate.accuracy}% accuracy${mdMoveUpdate.effectChance !== undefined ? `; ${mdMoveUpdate.effectChance}% chance to flinch` : ""}`
+                            ? `Regulation M-D S12+: Accuracy ${mdMoveUpdate.previousAccuracy}% → ${mdMoveUpdate.accuracy}%${mdMoveUpdate.effectChance !== undefined ? `; flinch chance ${mdMoveUpdate.previousEffectChance}% → ${mdMoveUpdate.effectChance}%` : ""}`
                             : undefined;
                           return (
                             <div key={move} className="flex items-stretch min-h-[22px] lg:min-h-[26px]">
@@ -2411,8 +2411,11 @@ export function MatchupPrepClient({
                               >
                                 {displayName}
                                 {mdMoveUpdate && (
-                                  <span className="text-[7px] lg:text-[9px] font-normal normal-case opacity-90">
-                                    {mdMoveUpdate.accuracy}%{mdMoveUpdate.effectChance !== undefined ? ` · ${mdMoveUpdate.effectChance}% flinch` : ""}
+                                  <span className="flex flex-col text-[6px] leading-[1.15] lg:text-[8px] font-normal normal-case opacity-90">
+                                    <span>Accuracy {mdMoveUpdate.previousAccuracy}%→{mdMoveUpdate.accuracy}%</span>
+                                    {mdMoveUpdate.effectChance !== undefined && (
+                                      <span>Flinch chance {mdMoveUpdate.previousEffectChance}%→{mdMoveUpdate.effectChance}%</span>
+                                    )}
                                   </span>
                                 )}
                               </div>
