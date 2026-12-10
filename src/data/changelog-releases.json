@@ -1,5 +1,17 @@
 [
   {
+    "sourceKey": "2026-12-09-coach-name-hover-colors",
+    "title": "Coach Name Color Fix",
+    "summary": "Restore coach-specific name colors and keep link hover colors limited to hover states.",
+    "publishedAt": "2026-12-09",
+    "changes": [
+      {
+        "type": "fixed",
+        "text": "Coach names and hoverable headings no longer inherit the primary red color before hover; custom name colors display normally."
+      }
+    ]
+  },
+  {
     "sourceKey": "2026-12-09-move-accuracy-flinch-history",
     "title": "Move Accuracy and Flinch History",
     "summary": "Show move accuracy and flinch chances with clear labels and distinguish Regulation M-D season 12+ updates from previous values.",
