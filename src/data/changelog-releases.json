@@ -1,5 +1,17 @@
 [
   {
+    "sourceKey": "2026-12-09-move-effect-chance-placeholders",
+    "title": "Show Move Effect Chances",
+    "summary": "Replace move effect chance placeholders with the stored percentages while keeping Regulation M-D overrides distinct.",
+    "publishedAt": "2026-12-09",
+    "changes": [
+      {
+        "type": "fixed",
+        "text": "Move descriptions now show their effect chance instead of the raw placeholder; Regulation M-D season 12+ values remain separately labeled."
+      }
+    ]
+  },
+  {
     "sourceKey": "2026-12-09-search-navigation-archive-stats-polish",
     "title": "Search, Navigation, Archive, and Stats Usability",
     "summary": "Make Pokémon search more forgiving, improve mobile keyboard navigation, clarify legacy season archives, and increase Experimental Stats readability.",
