@@ -16,6 +16,21 @@ async function getMove(id: number) {
   });
 }
 
+function formatMoveEffectDescription(
+  description: string | null,
+  effectChance: number | null
+): string | null {
+  if (!description) return null;
+
+  if (effectChance !== null) {
+    return description.replace(/\$effect_chance/g, String(effectChance));
+  }
+
+  return description
+    .replace(/\b(?:a|an)\s+\$effect_chance%\s+chance\b/gi, "a chance")
+    .replace(/\$effect_chance%?/gi, "an unknown chance");
+}
+
 async function getMoveKillStats(moveId: number) {
   const killEventsData = await db.query.killEvents.findMany({
     where: eq(killEvents.moveId, moveId),
@@ -60,6 +75,12 @@ export default async function MoveDetailPage({ params }: PageProps) {
 
   const regulationMDUpdate = regulationMDMoveUpdate(moveData.name);
   const displayAccuracy = regulationMDUpdate?.accuracy ?? moveData.accuracy;
+  // Use the base move chance in its source description; M-D overrides remain
+  // separately labeled so changes such as Rock Slide's S12+ rate stay clear.
+  const effectDescription = formatMoveEffectDescription(
+    moveData.effectDescription,
+    moveData.effectChance
+  );
 
   // Aggregate stats
   const totalKills = killEventsData.length;
@@ -253,9 +274,9 @@ export default async function MoveDetailPage({ params }: PageProps) {
             </div>
 
             {/* Effect Description */}
-            {moveData.effectDescription && (
+            {effectDescription && (
               <p className="text-sm text-[var(--foreground-muted)] mt-3 max-w-xl">
-                {moveData.effectDescription}
+                {effectDescription}
               </p>
             )}
             {regulationMDUpdate && (
