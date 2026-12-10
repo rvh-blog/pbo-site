@@ -18,9 +18,15 @@ async function getMove(id: number) {
 
 function formatMoveEffectDescription(
   description: string | null,
-  effectChance: number | null
+  effectChance: number | null,
+  moveName: string
 ): string | null {
   if (!description) return null;
+
+  // The imported No Retreat description is incorrect and falsely claims a flinch effect.
+  if (moveName.toLowerCase().replace(/[^a-z0-9]/g, "") === "noretreat") {
+    return "Raises the user's Attack, Defense, Special Attack, Special Defense, and Speed by one stage each, but prevents it from switching out or fleeing.";
+  }
 
   if (effectChance !== null) {
     return description.replace(/\$effect_chance/g, String(effectChance));
@@ -74,13 +80,16 @@ export default async function MoveDetailPage({ params }: PageProps) {
   }
 
   const regulationMDUpdate = regulationMDMoveUpdate(moveData.name);
-  const displayAccuracy = regulationMDUpdate?.accuracy ?? moveData.accuracy;
+  const displayAccuracy = regulationMDUpdate?.previousAccuracy ?? moveData.accuracy;
+  const displayEffectChance = regulationMDUpdate?.previousEffectChance ?? moveData.effectChance;
   // Use the base move chance in its source description; M-D overrides remain
   // separately labeled so changes such as Rock Slide's S12+ rate stay clear.
   const effectDescription = formatMoveEffectDescription(
     moveData.effectDescription,
-    moveData.effectChance
+    displayEffectChance,
+    moveData.name
   );
+  const hasFlinchChance = displayEffectChance !== null && /flinch/i.test(effectDescription ?? "");
 
   // Aggregate stats
   const totalKills = killEventsData.length;
@@ -253,15 +262,27 @@ export default async function MoveDetailPage({ params }: PageProps) {
                   <span className="font-bold text-white">{moveData.power}</span>
                 </div>
               )}
-              {displayAccuracy && (
+              {displayAccuracy !== null && (
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[var(--foreground-muted)]">{regulationMDUpdate ? "Acc ? M-D S12+" : "Acc"}</span>
+                  <span className="text-[var(--foreground-muted)]">Accuracy</span>
                   <span className="font-bold text-white">{displayAccuracy}%</span>
+                </div>
+              )}
+              {regulationMDUpdate && (
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[var(--foreground-muted)]">Accuracy · M-D S12+</span>
+                  <span className="font-bold text-white">{regulationMDUpdate.accuracy}%</span>
+                </div>
+              )}
+              {hasFlinchChance && (
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[var(--foreground-muted)]">Flinch chance</span>
+                  <span className="font-bold text-white">{displayEffectChance}%</span>
                 </div>
               )}
               {regulationMDUpdate?.effectChance !== undefined && (
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[var(--foreground-muted)]">Flinch ? M-D S12+</span>
+                  <span className="text-[var(--foreground-muted)]">Flinch chance · M-D S12+</span>
                   <span className="font-bold text-white">{regulationMDUpdate.effectChance}%</span>
                 </div>
               )}

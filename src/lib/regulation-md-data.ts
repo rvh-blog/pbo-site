@@ -2,7 +2,9 @@ import regulationMDChanges from "@/data/regulation-md-changes.json";
 import { isRegulationMDSeason } from "@/lib/season-format";
 
 type RegulationMDMoveStatOverride = {
+  previousAccuracy: number;
   accuracy: number;
+  previousEffectChance?: number;
   effectChance?: number;
 };
 
